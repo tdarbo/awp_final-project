@@ -6,7 +6,6 @@
     role="dialog"
     aria-modal="true"
     :aria-labelledby="titleId"
-    @keydown.esc="$emit('close')"
     @mousedown.self="$emit('close')"
   >
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down" :class="sizeClass">
@@ -44,6 +43,12 @@ export default {
     },
   },
   mounted() {
+    // Échap ferme la modale, même si le focus a quitté la modale
+    // (un bouton désactivé pendant l'envoi perd le focus)
+    this.onKeydown = (event) => {
+      if (event.key === 'Escape') this.$emit('close')
+    }
+    document.addEventListener('keydown', this.onKeydown)
     document.body.classList.add('modal-open')
     this.previousFocus = document.activeElement
     // Focus sur le premier champ (ou la modale) pour le clavier
@@ -52,6 +57,7 @@ export default {
     ;(field || root).focus()
   },
   unmounted() {
+    document.removeEventListener('keydown', this.onKeydown)
     document.body.classList.remove('modal-open')
     this.previousFocus?.focus?.()
   },

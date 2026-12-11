@@ -315,12 +315,44 @@ main:focus {
     padding: 0.4rem 0.45rem;
   }
 
-  .event-card .event-icon {
-    display: none; /* la couleur de fond indique déjà le type */
+  .event-card .event-icon .bi {
+    display: none; /* la couleur de fond indique déjà le type ; le texte masqué reste lu */
   }
 
   .event-actions .btn-info,
   .event-actions .btn-outline-info {
     flex-basis: 100%;
   }
+}
+
+.min-h-0 {
+  min-height: 0;
+}
+
+/* --- Admin : couleurs --------------------------------------------------- */
+.color-dot {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  vertical-align: -0.1rem;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.color-swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--bs-border-color);
+}
+
+.color-swatch.selected {
+  box-shadow: 0 0 0 2px var(--bs-body-color);
+}
+
+.color-swatch:focus-visible {
+  outline: 2px solid var(--coloc-brand);
+  outline-offset: 2px;
 }
