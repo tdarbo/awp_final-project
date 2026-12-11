@@ -1,5 +1,7 @@
 // npm run seed:demo — crée 3 colocs et une semaine d'événements de démonstration.
-// Idempotent pour les comptes ; les événements de démo existants sont remplacés.
+// Idempotent : les comptes sont réutilisés et les événements de la semaine
+// créés par les colocs de démo sont remplacés.
+import { Op } from 'sequelize';
 import { sequelize, User, Event, EventParticipant } from '../models/index.js';
 import seedAdmin from './adminSeed.js';
 import { hashPassword } from '../utils/password.js';
@@ -10,7 +12,6 @@ const DEMO_USERS = [
   { username: 'bastien', displayName: 'Bastien', color: '#2b8a3e' },
   { username: 'chloe', displayName: 'Chloé', color: '#1971c2' },
 ];
-const DEMO_TAG = '[démo]';
 
 // Lundi 00:00 de la semaine courante (heure locale)
 function mondayOfThisWeek() {
@@ -42,27 +43,31 @@ async function run() {
   }
   const [alice, bastien, chloe] = users;
 
-  const old = await Event.findAll({ where: { description: DEMO_TAG } });
-  await EventParticipant.destroy({ where: { eventId: old.map((e) => e.id) } });
-  await Event.destroy({ where: { description: DEMO_TAG } });
-
   const m = mondayOfThisWeek();
+  const oldWhere = {
+    createdById: users.map((u) => u.id),
+    startAt: { [Op.gte]: m, [Op.lt]: at(m, 7, 0) },
+  };
+  const old = await Event.findAll({ where: oldWhere, attributes: ['id'] });
+  await EventParticipant.destroy({ where: { eventId: old.map((e) => e.id) } });
+  await Event.destroy({ where: oldWhere });
+
   const chores = [
-    ['Vaisselle', 0, 20, alice, true],
-    ['Sortir les poubelles', 1, 19, bastien, true],
-    ['Ménage salle de bain', 2, 10, chloe, false],
-    ['Aspirateur salon', 3, 18, alice, false],
-    ['Vaisselle', 4, 20, bastien, false],
-    ['Courses de la semaine', 5, 11, chloe, false],
-    ['Arroser les plantes', 6, 9, alice, false],
+    ['Vaisselle', 0, 20, alice, true, null],
+    ['Sortir les poubelles', 1, 19, bastien, true, 'Tri sélectif : bac jaune aussi'],
+    ['Ménage salle de bain', 2, 10, chloe, false, null],
+    ['Aspirateur salon', 3, 18, alice, false, null],
+    ['Vaisselle', 4, 20, bastien, false, null],
+    ['Courses de la semaine', 5, 11, chloe, false, 'Liste sur le frigo'],
+    ['Arroser les plantes', 6, 9, null, false, null],
   ];
-  for (const [title, day, h, assignee, done] of chores) {
+  for (const [title, day, h, assignee, done, description] of chores) {
     await Event.create({
       type: 'chore',
       title,
-      description: DEMO_TAG,
+      description,
       startAt: at(m, day, h),
-      assigneeId: assignee.id,
+      assigneeId: assignee?.id ?? null,
       createdById: alice.id,
       isDone: done,
       doneAt: done ? at(m, day, h + 1) : null,
@@ -70,15 +75,15 @@ async function run() {
   }
 
   const outings = [
-    ['Soirée jeux de société', 2, 20, 23, 'Salon', bastien, [alice, bastien]],
-    ['Cinéma', 4, 21, 23, 'UGC Bercy', chloe, [chloe, alice]],
-    ['Sortie ski', 5, 7, 19, 'La Clusaz', bastien, [bastien, chloe, alice]],
+    ['Soirée jeux de société', 2, 20, 23, 'Salon', bastien, [alice, bastien], 'Ramenez vos jeux !'],
+    ['Cinéma', 4, 21, 23, 'Cinéma du centre', chloe, [chloe, alice], null],
+    ['Sortie ski', 5, 7, 19, 'La Clusaz', bastien, [bastien, chloe, alice], 'Départ en voiture à 7 h'],
   ];
-  for (const [title, day, h1, h2, location, creator, participants] of outings) {
+  for (const [title, day, h1, h2, location, creator, participants, description] of outings) {
     const event = await Event.create({
       type: 'outing',
       title,
-      description: DEMO_TAG,
+      description,
       location,
       startAt: at(m, day, h1),
       endAt: at(m, day, h2),

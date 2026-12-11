@@ -86,3 +86,241 @@ main:focus {
   max-width: 400px;
   border-radius: 1rem;
 }
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* --- Modales (pilotées par Vue) ---------------------------------------- */
+.modal-content > form {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modal-dialog-scrollable .modal-content > form .modal-body {
+  overflow-y: auto;
+}
+
+/* --- Planning : grille de la semaine ----------------------------------- */
+/* Mobile / tablette : liste verticale jour par jour */
+.week-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  transition: opacity 0.15s;
+}
+
+.week-grid.is-loading {
+  opacity: 0.55;
+}
+
+.day-column {
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--coloc-radius);
+  overflow: hidden;
+}
+
+.day-column.today {
+  border-color: var(--coloc-brand);
+  box-shadow: 0 0 0 1px var(--coloc-brand);
+}
+
+.day-column.past .day-header {
+  color: var(--bs-secondary-color);
+}
+
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.day-column.today .day-header {
+  background: var(--coloc-today);
+}
+
+.day-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.day-name {
+  text-transform: capitalize;
+}
+
+.day-date {
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+  margin-left: 0.25rem;
+}
+
+.day-add {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.day-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.day-empty {
+  margin: 0;
+  padding: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+
+/* Sur mobile, les jours vides sont compacts */
+.day-column.empty .day-body {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+/* Desktop (≥ lg) : 7 colonnes lundi → dimanche */
+@media (min-width: 992px) {
+  .week-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .day-column {
+    display: flex;
+    flex-direction: column;
+    min-height: 16rem;
+  }
+
+  .day-header {
+    padding: 0.5rem;
+  }
+
+  .day-title {
+    font-size: 0.85rem;
+  }
+
+  .day-date {
+    display: block;
+    margin-left: 0;
+    font-size: 0.8rem;
+  }
+
+  .day-title .badge {
+    display: none;
+  }
+
+  .day-body {
+    flex: 1;
+    padding: 0.4rem;
+  }
+
+  .day-column.empty .day-body {
+    padding: 0.4rem;
+  }
+}
+
+/* --- Cartes d'événement ------------------------------------------------ */
+.event-card {
+  position: relative;
+  padding: 0.5rem 0.6rem;
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-left: 4px solid #adb5bd; /* remplacée par la couleur du coloc (:style) */
+  border-radius: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.event-card.event-outing {
+  background: var(--coloc-outing-bg);
+}
+
+.event-card.event-chore {
+  background: var(--coloc-chore-bg);
+}
+
+.event-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.event-outing .event-icon {
+  color: var(--coloc-outing);
+}
+
+.event-chore .event-icon {
+  color: var(--coloc-chore);
+}
+
+.event-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+  hyphens: auto; /* coupure à la française grâce à <html lang="fr"> */
+}
+
+.event-meta {
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+
+.event-description {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.event-actions .btn {
+  --bs-btn-padding-y: 0.15rem;
+  --bs-btn-padding-x: 0.45rem;
+  --bs-btn-font-size: 0.8rem;
+}
+
+/* Tâche faite : barrée et grisée */
+.event-card.done {
+  background: var(--bs-tertiary-bg);
+  opacity: 0.75;
+}
+
+.event-card.done .event-title {
+  text-decoration: line-through;
+  color: var(--bs-secondary-color);
+}
+
+/* Tâche en retard : bordure rouge */
+.event-card.overdue {
+  border-color: var(--coloc-overdue);
+  box-shadow: 0 0 0 1px var(--coloc-overdue);
+}
+
+/* En colonnes étroites, le bouton « Je participe » passe sur toute la largeur */
+@media (min-width: 992px) {
+  .event-card {
+    padding: 0.4rem 0.45rem;
+  }
+
+  .event-card .event-icon {
+    display: none; /* la couleur de fond indique déjà le type */
+  }
+
+  .event-actions .btn-info,
+  .event-actions .btn-outline-info {
+    flex-basis: 100%;
+  }
+}
