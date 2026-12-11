@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Coloc — styles maison (complètent Bootstrap 5)
+   Mobile-first : les règles de base visent le mobile, les media queries
+   ajoutent la mise en page desktop.
+   ========================================================================== */
+
+:root {
+  --coloc-brand: #3b5bdb;
+  --coloc-brand-dark: #2b3f9e;
+  --coloc-outing: #0c8599;      /* sorties */
+  --coloc-outing-bg: #e3fafc;
+  --coloc-chore: #e67700;       /* tâches ménagères */
+  --coloc-chore-bg: #fff4e6;
+  --coloc-overdue: #e03131;
+  --coloc-today: #edf2ff;
+  --coloc-surface: #f8f9fb;
+  --coloc-radius: 0.6rem;
+}
+
+body {
+  background-color: var(--coloc-surface);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* --- Accessibilité ------------------------------------------------------ */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-radius: var(--coloc-radius);
+}
+
+main:focus {
+  outline: none;
+}
+
+/* --- Navbar ------------------------------------------------------------- */
+.app-navbar {
+  background: linear-gradient(90deg, var(--coloc-brand-dark), var(--coloc-brand));
+}
+
+.app-navbar .nav-link.active {
+  font-weight: 600;
+}
+
+.navbar-user {
+  color: #fff;
+}
+
+.navbar-user:hover span:not(.badge) {
+  text-decoration: underline;
+}
+
+/* --- Avatars ------------------------------------------------------------ */
+.user-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+  user-select: none;
+}
+
+.user-avatar.inactive {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.avatar-stack .user-avatar + .user-avatar {
+  margin-left: -6px;
+}
+
+/* --- Connexion ---------------------------------------------------------- */
+.login-page {
+  min-height: calc(100vh - 3rem);
+}
+
+.login-card {
+  max-width: 400px;
+  border-radius: 1rem;
+}
