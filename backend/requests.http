@@ -1,0 +1,250 @@
+# Requêtes de test de l'API Coloc (extension VS Code « REST Client »).
+# Prérequis : MySQL lancé, API lancée (npm run dev), démo chargée (npm run seed:demo).
+# Exécuter dans l'ordre : les tokens et ids sont récupérés des réponses précédentes.
+
+@base = http://localhost:3000/api
+@adminUser = admin
+@adminPass = change_me_admin
+
+### ───────────────────────── AUTH ─────────────────────────
+
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "{{adminUser}}", "password": "{{adminPass}}" }
+
+### [401] mauvais mot de passe
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "{{adminUser}}", "password": "mauvais" }
+
+### [400] champs manquants
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "admin" }
+
+# @name loginAlice
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "alice", "password": "coloc123" }
+
+# @name loginBastien
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "bastien", "password": "coloc123" }
+
+###
+@admin = {{loginAdmin.response.body.token}}
+@alice = {{loginAlice.response.body.token}}
+@bastien = {{loginBastien.response.body.token}}
+@aliceId = {{loginAlice.response.body.user.id}}
+
+### GET /auth/me
+GET {{base}}/auth/me
+Authorization: Bearer {{alice}}
+
+### [401] /auth/me sans token
+GET {{base}}/auth/me
+
+### PUT /auth/me — profil
+PUT {{base}}/auth/me
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "displayName": "Alice", "color": "#e8590c" }
+
+### [400] PUT /auth/me — couleur invalide
+PUT {{base}}/auth/me
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "color": "rouge" }
+
+### PUT /auth/me/password
+PUT {{base}}/auth/me/password
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "currentPassword": "coloc123", "newPassword": "coloc123" }
+
+### [400] PUT /auth/me/password — mot de passe actuel faux
+PUT {{base}}/auth/me/password
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "currentPassword": "faux", "newPassword": "nouveau123" }
+
+### ───────────────────────── USERS ─────────────────────────
+
+### GET /users (colocs actifs)
+GET {{base}}/users
+Authorization: Bearer {{alice}}
+
+### GET /users?all=true (admin)
+GET {{base}}/users?all=true
+Authorization: Bearer {{admin}}
+
+### [403] GET /users?all=true par un membre
+GET {{base}}/users?all=true
+Authorization: Bearer {{alice}}
+
+# @name createUser
+POST {{base}}/users
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "username": "david", "displayName": "David", "password": "coloc123", "color": "#c2255c" }
+
+###
+@davidId = {{createUser.response.body.id}}
+
+### [403] POST /users par un membre
+POST {{base}}/users
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "username": "eve", "displayName": "Eve", "password": "coloc123" }
+
+### [400] POST /users — identifiant déjà pris
+POST {{base}}/users
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "username": "alice", "displayName": "Alice 2", "password": "coloc123" }
+
+### PUT /users/:id — modifier + réinitialiser le mot de passe
+PUT {{base}}/users/{{davidId}}
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "displayName": "David D.", "color": "#862e9c", "password": "nouveau123" }
+
+### [403] PUT /users/:id — désactiver l'admin du .env
+PUT {{base}}/users/{{loginAdmin.response.body.user.id}}
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{ "isActive": false }
+
+### DELETE /users/:id — désactive David
+DELETE {{base}}/users/{{davidId}}
+Authorization: Bearer {{admin}}
+
+### [401] David désactivé ne peut plus se connecter
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "david", "password": "nouveau123" }
+
+### [403] DELETE /users/:id — admin .env
+DELETE {{base}}/users/{{loginAdmin.response.body.user.id}}
+Authorization: Bearer {{admin}}
+
+### ───────────────────────── EVENTS ─────────────────────────
+
+### GET /events (semaine)
+GET {{base}}/events?from=2026-12-07T00:00:00Z&to=2026-12-14T00:00:00Z
+Authorization: Bearer {{alice}}
+
+### GET /events filtré (tâches d'Alice)
+GET {{base}}/events?type=chore&assigneeId={{aliceId}}
+Authorization: Bearer {{alice}}
+
+### [400] GET /events — type invalide
+GET {{base}}/events?type=party
+Authorization: Bearer {{alice}}
+
+# @name createChore
+POST {{base}}/events
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "type": "chore", "title": "Nettoyer le frigo", "startAt": "2026-12-12T10:00:00Z", "assigneeId": {{aliceId}} }
+
+# @name createOuting
+POST {{base}}/events
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "type": "outing", "title": "Restaurant", "location": "Chez Paul", "startAt": "2026-12-12T19:30:00Z", "endAt": "2026-12-12T22:00:00Z" }
+
+###
+@choreId = {{createChore.response.body.id}}
+@outingId = {{createOuting.response.body.id}}
+
+### [400] POST /events — fin avant début
+POST {{base}}/events
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "type": "outing", "title": "Erreur", "startAt": "2026-12-12T19:00:00Z", "endAt": "2026-12-12T18:00:00Z" }
+
+### [400] POST /events — assigné inactif (David)
+POST {{base}}/events
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "type": "chore", "title": "Poubelles", "startAt": "2026-12-12T10:00:00Z", "assigneeId": {{davidId}} }
+
+### GET /events/:id
+GET {{base}}/events/{{choreId}}
+Authorization: Bearer {{bastien}}
+
+### [404] GET /events/:id inexistant
+GET {{base}}/events/999999
+Authorization: Bearer {{bastien}}
+
+### PUT /events/:id — par le créateur
+PUT {{base}}/events/{{choreId}}
+Authorization: Bearer {{alice}}
+Content-Type: application/json
+
+{ "title": "Nettoyer et dégivrer le frigo" }
+
+### [403] PUT /events/:id — par un autre coloc
+PUT {{base}}/events/{{choreId}}
+Authorization: Bearer {{bastien}}
+Content-Type: application/json
+
+{ "title": "Piraté" }
+
+### PATCH toggle-done — par l'assignée
+PATCH {{base}}/events/{{choreId}}/toggle-done
+Authorization: Bearer {{alice}}
+
+### [403] PATCH toggle-done — ni assigné, ni créateur
+PATCH {{base}}/events/{{choreId}}/toggle-done
+Authorization: Bearer {{bastien}}
+
+### [400] PATCH toggle-done sur une sortie
+PATCH {{base}}/events/{{outingId}}/toggle-done
+Authorization: Bearer {{alice}}
+
+### POST join — Bastien participe
+POST {{base}}/events/{{outingId}}/join
+Authorization: Bearer {{bastien}}
+
+### [400] POST join sur une tâche
+POST {{base}}/events/{{choreId}}/join
+Authorization: Bearer {{bastien}}
+
+### DELETE join — Bastien se retire
+DELETE {{base}}/events/{{outingId}}/join
+Authorization: Bearer {{bastien}}
+
+### [403] DELETE /events/:id — par un autre coloc
+DELETE {{base}}/events/{{outingId}}
+Authorization: Bearer {{bastien}}
+
+### DELETE /events/:id — par l'admin
+DELETE {{base}}/events/{{outingId}}
+Authorization: Bearer {{admin}}
+
+### DELETE /events/:id — par le créateur
+DELETE {{base}}/events/{{choreId}}
+Authorization: Bearer {{alice}}

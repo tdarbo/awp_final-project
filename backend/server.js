@@ -3,6 +3,9 @@ import cors from 'cors';
 import { sequelize } from './models/index.js';
 import seedAdmin from './seed/adminSeed.js';
 import authRoutes from './routes/auth.routes.js';
+import usersRoutes from './routes/users.routes.js';
+import eventsRoutes from './routes/events.routes.js';
+import auth from './middleware/auth.js';
 import errorHandler from './middleware/errorHandler.js';
 import { notFound } from './utils/httpError.js';
 
@@ -21,6 +24,8 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/users', auth, usersRoutes);
+app.use('/api/events', auth, eventsRoutes);
 
 // Route API inconnue → 404 JSON
 app.use('/api', () => {
