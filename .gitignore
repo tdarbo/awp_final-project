@@ -1,0 +1,17 @@
+# Plans de développement (locaux, non versionnés)
+plans/
+
+# Dépendances
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Builds
+dist/
+
+# Logs / OS
+*.log
+.DS_Store
