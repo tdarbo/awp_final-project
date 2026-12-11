@@ -1,6 +1,6 @@
-# Requêtes de test de l'API Coloc (extension VS Code « REST Client »).
-# Prérequis : MySQL lancé, API lancée (npm run dev), démo chargée (npm run seed:demo).
-# Exécuter dans l'ordre : les tokens et ids sont récupérés des réponses précédentes.
+# Roomate API test requests (VS Code "REST Client" extension).
+# Prerequisites: MySQL running, API running (npm run dev), demo loaded (npm run seed:demo).
+# Run in order: tokens and ids are taken from previous responses.
 
 @base = http://localhost:3000/api
 @adminUser = admin
@@ -14,13 +14,13 @@ Content-Type: application/json
 
 { "username": "{{adminUser}}", "password": "{{adminPass}}" }
 
-### [401] mauvais mot de passe
+### [401] wrong password
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "username": "{{adminUser}}", "password": "mauvais" }
+{ "username": "{{adminUser}}", "password": "wrong" }
 
-### [400] champs manquants
+### [400] missing fields
 POST {{base}}/auth/login
 Content-Type: application/json
 
@@ -30,13 +30,13 @@ Content-Type: application/json
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "username": "alice", "password": "coloc123" }
+{ "username": "alice", "password": "roomate123" }
 
 # @name loginBastien
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "username": "bastien", "password": "coloc123" }
+{ "username": "bastien", "password": "roomate123" }
 
 ###
 @admin = {{loginAdmin.response.body.token}}
@@ -48,40 +48,40 @@ Content-Type: application/json
 GET {{base}}/auth/me
 Authorization: Bearer {{alice}}
 
-### [401] /auth/me sans token
+### [401] /auth/me without token
 GET {{base}}/auth/me
 
-### PUT /auth/me — profil
+### PUT /auth/me — profile
 PUT {{base}}/auth/me
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
 { "displayName": "Alice", "color": "#e8590c" }
 
-### [400] PUT /auth/me — couleur invalide
+### [400] PUT /auth/me — invalid colour
 PUT {{base}}/auth/me
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "color": "rouge" }
+{ "color": "red" }
 
 ### PUT /auth/me/password
 PUT {{base}}/auth/me/password
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "currentPassword": "coloc123", "newPassword": "coloc123" }
+{ "currentPassword": "roomate123", "newPassword": "roomate123" }
 
-### [400] PUT /auth/me/password — mot de passe actuel faux
+### [400] PUT /auth/me/password — wrong current password
 PUT {{base}}/auth/me/password
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "currentPassword": "faux", "newPassword": "nouveau123" }
+{ "currentPassword": "wrong", "newPassword": "newpass123" }
 
 ### ───────────────────────── USERS ─────────────────────────
 
-### GET /users (colocs actifs)
+### GET /users (active roommates)
 GET {{base}}/users
 Authorization: Bearer {{alice}}
 
@@ -89,7 +89,7 @@ Authorization: Bearer {{alice}}
 GET {{base}}/users?all=true
 Authorization: Bearer {{admin}}
 
-### [403] GET /users?all=true par un membre
+### [403] GET /users?all=true by a member
 GET {{base}}/users?all=true
 Authorization: Bearer {{alice}}
 
@@ -98,64 +98,64 @@ POST {{base}}/users
 Authorization: Bearer {{admin}}
 Content-Type: application/json
 
-{ "username": "david", "displayName": "David", "password": "coloc123", "color": "#c2255c" }
+{ "username": "david", "displayName": "David", "password": "roomate123", "color": "#c2255c" }
 
 ###
 @davidId = {{createUser.response.body.id}}
 
-### [403] POST /users par un membre
+### [403] POST /users by a member
 POST {{base}}/users
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "username": "eve", "displayName": "Eve", "password": "coloc123" }
+{ "username": "eve", "displayName": "Eve", "password": "roomate123" }
 
-### [400] POST /users — identifiant déjà pris
+### [400] POST /users — username already taken
 POST {{base}}/users
 Authorization: Bearer {{admin}}
 Content-Type: application/json
 
-{ "username": "alice", "displayName": "Alice 2", "password": "coloc123" }
+{ "username": "alice", "displayName": "Alice 2", "password": "roomate123" }
 
-### PUT /users/:id — modifier + réinitialiser le mot de passe
+### PUT /users/:id — update + reset password
 PUT {{base}}/users/{{davidId}}
 Authorization: Bearer {{admin}}
 Content-Type: application/json
 
-{ "displayName": "David D.", "color": "#862e9c", "password": "nouveau123" }
+{ "displayName": "David D.", "color": "#862e9c", "password": "newpass123" }
 
-### [403] PUT /users/:id — désactiver l'admin du .env
+### [403] PUT /users/:id — deactivate the .env admin
 PUT {{base}}/users/{{loginAdmin.response.body.user.id}}
 Authorization: Bearer {{admin}}
 Content-Type: application/json
 
 { "isActive": false }
 
-### DELETE /users/:id — désactive David
+### DELETE /users/:id — deactivates David
 DELETE {{base}}/users/{{davidId}}
 Authorization: Bearer {{admin}}
 
-### [401] David désactivé ne peut plus se connecter
+### [401] deactivated David can no longer log in
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "username": "david", "password": "nouveau123" }
+{ "username": "david", "password": "newpass123" }
 
-### [403] DELETE /users/:id — admin .env
+### [403] DELETE /users/:id — .env admin
 DELETE {{base}}/users/{{loginAdmin.response.body.user.id}}
 Authorization: Bearer {{admin}}
 
 ### ───────────────────────── EVENTS ─────────────────────────
 
-### GET /events (semaine)
+### GET /events (week)
 GET {{base}}/events?from=2026-12-07T00:00:00Z&to=2026-12-14T00:00:00Z
 Authorization: Bearer {{alice}}
 
-### GET /events filtré (tâches d'Alice)
+### GET /events filtered (Alice's chores)
 GET {{base}}/events?type=chore&assigneeId={{aliceId}}
 Authorization: Bearer {{alice}}
 
-### [400] GET /events — type invalide
+### [400] GET /events — invalid type
 GET {{base}}/events?type=party
 Authorization: Bearer {{alice}}
 
@@ -164,87 +164,87 @@ POST {{base}}/events
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "type": "chore", "title": "Nettoyer le frigo", "startAt": "2026-12-12T10:00:00Z", "assigneeId": {{aliceId}} }
+{ "type": "chore", "title": "Clean the fridge", "startAt": "2026-12-12T10:00:00Z", "assigneeId": {{aliceId}} }
 
 # @name createOuting
 POST {{base}}/events
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "type": "outing", "title": "Restaurant", "location": "Chez Paul", "startAt": "2026-12-12T19:30:00Z", "endAt": "2026-12-12T22:00:00Z" }
+{ "type": "outing", "title": "Restaurant", "location": "Paul's Diner", "startAt": "2026-12-12T19:30:00Z", "endAt": "2026-12-12T22:00:00Z" }
 
 ###
 @choreId = {{createChore.response.body.id}}
 @outingId = {{createOuting.response.body.id}}
 
-### [400] POST /events — fin avant début
+### [400] POST /events — end before start
 POST {{base}}/events
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "type": "outing", "title": "Erreur", "startAt": "2026-12-12T19:00:00Z", "endAt": "2026-12-12T18:00:00Z" }
+{ "type": "outing", "title": "Error", "startAt": "2026-12-12T19:00:00Z", "endAt": "2026-12-12T18:00:00Z" }
 
-### [400] POST /events — assigné inactif (David)
+### [400] POST /events — inactive assignee (David)
 POST {{base}}/events
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "type": "chore", "title": "Poubelles", "startAt": "2026-12-12T10:00:00Z", "assigneeId": {{davidId}} }
+{ "type": "chore", "title": "Bins", "startAt": "2026-12-12T10:00:00Z", "assigneeId": {{davidId}} }
 
 ### GET /events/:id
 GET {{base}}/events/{{choreId}}
 Authorization: Bearer {{bastien}}
 
-### [404] GET /events/:id inexistant
+### [404] GET /events/:id not found
 GET {{base}}/events/999999
 Authorization: Bearer {{bastien}}
 
-### PUT /events/:id — par le créateur
+### PUT /events/:id — by the creator
 PUT {{base}}/events/{{choreId}}
 Authorization: Bearer {{alice}}
 Content-Type: application/json
 
-{ "title": "Nettoyer et dégivrer le frigo" }
+{ "title": "Clean and defrost the fridge" }
 
-### [403] PUT /events/:id — par un autre coloc
+### [403] PUT /events/:id — by another roommate
 PUT {{base}}/events/{{choreId}}
 Authorization: Bearer {{bastien}}
 Content-Type: application/json
 
-{ "title": "Piraté" }
+{ "title": "Hacked" }
 
-### PATCH toggle-done — par l'assignée
+### PATCH toggle-done — by the assignee
 PATCH {{base}}/events/{{choreId}}/toggle-done
 Authorization: Bearer {{alice}}
 
-### [403] PATCH toggle-done — ni assigné, ni créateur
+### [403] PATCH toggle-done — neither assignee nor creator
 PATCH {{base}}/events/{{choreId}}/toggle-done
 Authorization: Bearer {{bastien}}
 
-### [400] PATCH toggle-done sur une sortie
+### [400] PATCH toggle-done on an outing
 PATCH {{base}}/events/{{outingId}}/toggle-done
 Authorization: Bearer {{alice}}
 
-### POST join — Bastien participe
+### POST join — Bastien joins
 POST {{base}}/events/{{outingId}}/join
 Authorization: Bearer {{bastien}}
 
-### [400] POST join sur une tâche
+### [400] POST join on a chore
 POST {{base}}/events/{{choreId}}/join
 Authorization: Bearer {{bastien}}
 
-### DELETE join — Bastien se retire
+### DELETE join — Bastien leaves
 DELETE {{base}}/events/{{outingId}}/join
 Authorization: Bearer {{bastien}}
 
-### [403] DELETE /events/:id — par un autre coloc
+### [403] DELETE /events/:id — by another roommate
 DELETE {{base}}/events/{{outingId}}
 Authorization: Bearer {{bastien}}
 
-### DELETE /events/:id — par l'admin
+### DELETE /events/:id — by the admin
 DELETE {{base}}/events/{{outingId}}
 Authorization: Bearer {{admin}}
 
-### DELETE /events/:id — par le créateur
+### DELETE /events/:id — by the creator
 DELETE {{base}}/events/{{choreId}}
 Authorization: Bearer {{alice}}

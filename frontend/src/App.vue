@@ -1,9 +1,9 @@
 <template>
-  <a class="visually-hidden-focusable skip-link" :href="'#' + mainId">Aller au contenu</a>
-  <AppNavbar v-if="auth.token && auth.user" :coloc-name="colocName" />
+  <a class="visually-hidden-focusable skip-link" :href="'#' + mainId">Skip to content</a>
+  <AppNavbar v-if="auth.token && auth.user" :app-name="appName" />
   <main :id="mainId" class="container-lg py-3 py-md-4" tabindex="-1">
-    <!-- Les pages privées sont démontées dès que la session est effacée
-         (déconnexion, 401) pour ne jamais s'afficher sans utilisateur -->
+    <!-- Private pages are unmounted as soon as the session is cleared
+         (logout, 401) so they never render without a user -->
     <router-view v-if="$route.meta.public || auth.user" />
   </main>
 </template>
@@ -11,7 +11,7 @@
 <script>
 import AppNavbar from './components/AppNavbar.vue'
 import { auth } from './services/auth'
-import { COLOC_NAME } from './config'
+import { APP_NAME } from './config'
 
 export default {
   name: 'App',
@@ -19,7 +19,7 @@ export default {
   data() {
     return {
       auth,
-      colocName: COLOC_NAME,
+      appName: APP_NAME,
       mainId: 'main-content',
     }
   },

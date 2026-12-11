@@ -10,7 +10,7 @@
 </template>
 
 <script>
-// Pastille ronde : initiales du coloc sur sa couleur
+// Round badge: the roommate's initials on their colour
 export default {
   name: 'UserAvatar',
   props: {
@@ -29,7 +29,7 @@ export default {
     color() {
       return /^#[0-9a-f]{6}$/i.test(this.user.color || '') ? this.user.color : '#6c757d'
     },
-    // Texte noir ou blanc selon la luminosité de la couleur (contraste)
+    // Black or white text depending on the colour's brightness (contrast)
     textColor() {
       const hex = this.color.slice(1)
       const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

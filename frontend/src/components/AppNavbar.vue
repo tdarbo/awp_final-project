@@ -1,9 +1,9 @@
 <template>
-  <nav class="navbar navbar-expand-md navbar-dark app-navbar" aria-label="Navigation principale">
+  <nav class="navbar navbar-expand-md navbar-dark app-navbar" aria-label="Main navigation">
     <div class="container-lg">
       <router-link class="navbar-brand d-flex align-items-center gap-2" :to="{ name: 'planning' }" @click="close">
         <img :src="logoUrl" alt="" width="32" height="32">
-        <span class="fw-semibold">{{ colocName }}</span>
+        <span class="fw-semibold">{{ appName }}</span>
       </router-link>
 
       <button
@@ -11,7 +11,7 @@
         type="button"
         aria-controls="main-nav"
         :aria-expanded="isOpen ? 'true' : 'false'"
-        :aria-label="isOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+        :aria-label="isOpen ? 'Close menu' : 'Open menu'"
         @click="isOpen = !isOpen"
       >
         <span class="navbar-toggler-icon"></span>
@@ -21,12 +21,12 @@
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
             <router-link class="nav-link" :to="{ name: 'planning' }" @click="close">
-              <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>Planning
+              <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>Planner
             </router-link>
           </li>
           <li v-if="isAdmin" class="nav-item">
             <router-link class="nav-link" :to="{ name: 'admin-users' }" @click="close">
-              <i class="bi bi-people me-1" aria-hidden="true"></i>Colocataires
+              <i class="bi bi-people me-1" aria-hidden="true"></i>Roommates
             </router-link>
           </li>
         </ul>
@@ -35,7 +35,7 @@
           <router-link
             :to="{ name: 'profile' }"
             class="navbar-user d-flex align-items-center gap-2 text-decoration-none"
-            title="Mon profil"
+            title="My profile"
             @click="close"
           >
             <UserAvatar :user="auth.user" :size="32" />
@@ -43,7 +43,7 @@
             <span v-if="isAdmin" class="badge text-bg-warning">admin</span>
           </router-link>
           <button class="btn btn-outline-light btn-sm ms-md-2" type="button" @click="logout">
-            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Déconnexion
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out
           </button>
         </div>
       </div>
@@ -60,7 +60,7 @@ export default {
   name: 'AppNavbar',
   components: { UserAvatar },
   props: {
-    colocName: { type: String, required: true },
+    appName: { type: String, required: true },
   },
   data() {
     return {

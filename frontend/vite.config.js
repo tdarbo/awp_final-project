@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   server: {
-    // Les appels /api passent par Vite → pas de CORS, et rien à changer sur Codespaces
+    // /api calls go through Vite → no CORS, nothing to change on Codespaces
     proxy: {
       '/api': 'http://localhost:3000',
     },

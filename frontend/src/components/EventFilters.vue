@@ -1,6 +1,6 @@
 <template>
   <div class="event-filters d-flex flex-wrap align-items-center gap-3">
-    <div class="btn-group" role="group" aria-label="Filtrer par type">
+    <div class="btn-group" role="group" aria-label="Filter by type">
       <template v-for="option in typeOptions" :key="option.value">
         <input
           :id="'filter-type-' + option.value"
@@ -28,7 +28,7 @@
         :disabled="filters.type === 'outing'"
         @change="$emit('update-filter', { key: 'mineOnly', value: $event.target.checked })"
       >
-      <label class="form-check-label" for="filter-mine">Mes tâches uniquement</label>
+      <label class="form-check-label" for="filter-mine">Only my chores</label>
     </div>
   </div>
 </template>
@@ -44,9 +44,9 @@ export default {
   data() {
     return {
       typeOptions: [
-        { value: 'all', label: 'Tout', variant: 'secondary', icon: '' },
-        { value: 'outing', label: 'Sorties', variant: 'info', icon: 'bi-geo-alt' },
-        { value: 'chore', label: 'Tâches', variant: 'warning', icon: 'bi-check2-square' },
+        { value: 'all', label: 'All', variant: 'secondary', icon: '' },
+        { value: 'outing', label: 'Outings', variant: 'info', icon: 'bi-geo-alt' },
+        { value: 'chore', label: 'Chores', variant: 'warning', icon: 'bi-check2-square' },
       ],
     }
   },

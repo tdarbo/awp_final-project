@@ -1,5 +1,5 @@
 <template>
-  <ModalDialog :title="isEdit ? 'Modifier l\'événement' : 'Nouvel événement'" @close="cancel">
+  <ModalDialog :title="isEdit ? 'Edit event' : 'New event'" @close="cancel">
     <form class="d-flex flex-column flex-grow-1 min-h-0" novalidate @submit.prevent="submit">
       <div class="modal-body">
         <div v-if="error" class="alert alert-danger py-2" role="alert">{{ error }}</div>
@@ -25,14 +25,14 @@
         </fieldset>
 
         <div class="mb-3">
-          <label for="event-title" class="form-label">Titre <span class="text-danger">*</span></label>
+          <label for="event-title" class="form-label">Title <span class="text-danger">*</span></label>
           <input
             id="event-title"
             v-model="form.title"
             class="form-control"
             :class="{ 'is-invalid': showErrors && errors.title }"
             maxlength="120"
-            :placeholder="isChore ? 'Ex. : sortir les poubelles' : 'Ex. : soirée raclette'"
+            :placeholder="isChore ? 'e.g. take out the bins' : 'e.g. pizza night'"
             required
           >
           <div class="invalid-feedback">{{ errors.title }}</div>
@@ -41,7 +41,7 @@
         <div class="row g-3 mb-3">
           <div :class="isChore ? 'col-12' : 'col-sm-6'">
             <label for="event-start" class="form-label">
-              {{ isChore ? 'À faire le' : 'Début' }} <span class="text-danger">*</span>
+              {{ isChore ? 'Due' : 'Start' }} <span class="text-danger">*</span>
             </label>
             <input
               id="event-start"
@@ -54,7 +54,7 @@
             <div class="invalid-feedback">{{ errors.startAt }}</div>
           </div>
           <div v-if="!isChore" class="col-sm-6">
-            <label for="event-end" class="form-label">Fin</label>
+            <label for="event-end" class="form-label">End</label>
             <input
               id="event-end"
               v-model="form.endAt"
@@ -68,22 +68,22 @@
         </div>
 
         <div v-if="isChore" class="mb-3">
-          <label for="event-assignee" class="form-label">Assignée à</label>
+          <label for="event-assignee" class="form-label">Assigned to</label>
           <select id="event-assignee" v-model="form.assigneeId" class="form-select">
-            <option :value="null">Personne (à prendre)</option>
+            <option :value="null">Nobody (up for grabs)</option>
             <option v-for="user in assignableUsers" :key="user.id" :value="user.id">
-              {{ user.displayName }}{{ user.id === currentUserId ? ' (moi)' : '' }}
+              {{ user.displayName }}{{ user.id === currentUserId ? ' (me)' : '' }}
             </option>
           </select>
         </div>
         <div v-else class="mb-3">
-          <label for="event-location" class="form-label">Lieu</label>
+          <label for="event-location" class="form-label">Location</label>
           <input
             id="event-location"
             v-model="form.location"
             class="form-control"
             maxlength="120"
-            placeholder="Ex. : salon, cinéma du centre…"
+            placeholder="e.g. living room, downtown cinema…"
           >
         </div>
 
@@ -94,10 +94,10 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" @click="cancel">Annuler</button>
+        <button type="button" class="btn btn-outline-secondary" @click="cancel">Cancel</button>
         <button type="submit" class="btn btn-primary" :disabled="saving">
           <span v-if="saving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-          {{ isEdit ? 'Enregistrer' : 'Créer' }}
+          {{ isEdit ? 'Save' : 'Create' }}
         </button>
       </div>
     </form>
@@ -113,11 +113,11 @@ export default {
   name: 'EventForm',
   components: { ModalDialog },
   props: {
-    // Événement à modifier ; null pour une création
+    // Event to edit; null to create one
     event: { type: Object, default: null },
     users: { type: Array, required: true },
     currentUserId: { type: Number, required: true },
-    // Date proposée pour une création (jour cliqué dans le planning)
+    // Suggested date for a new event (day clicked in the planner)
     defaultStart: { type: Date, default: null },
   },
   emits: ['saved', 'cancel'],
@@ -134,8 +134,8 @@ export default {
         description: event?.description || '',
       },
       typeOptions: [
-        { value: 'chore', label: 'Tâche', variant: 'warning', icon: 'bi-check2-square' },
-        { value: 'outing', label: 'Sortie', variant: 'info', icon: 'bi-geo-alt' },
+        { value: 'chore', label: 'Chore', variant: 'warning', icon: 'bi-check2-square' },
+        { value: 'outing', label: 'Outing', variant: 'info', icon: 'bi-geo-alt' },
       ],
       showErrors: false,
       saving: false,
@@ -149,7 +149,7 @@ export default {
     isChore() {
       return this.form.type === 'chore'
     },
-    // Ajoute l'assigné actuel s'il a été désactivé depuis (pour garder le select cohérent)
+    // Adds the current assignee if they were deactivated since (keeps the select consistent)
     assignableUsers() {
       const assignee = this.event?.assignee
       if (assignee && !this.users.some((user) => user.id === assignee.id)) {
@@ -157,13 +157,13 @@ export default {
       }
       return this.users
     },
-    // Validation côté client, avant l'envoi
+    // Client-side validation, before sending
     errors() {
       const errors = {}
-      if (!this.form.title.trim()) errors.title = 'Le titre est requis.'
-      if (!this.form.startAt) errors.startAt = 'La date est requise.'
+      if (!this.form.title.trim()) errors.title = 'Title is required.'
+      if (!this.form.startAt) errors.startAt = 'Date is required.'
       if (!this.isChore && this.form.endAt && this.form.startAt && this.form.endAt < this.form.startAt) {
-        errors.endAt = 'La fin doit être après le début.'
+        errors.endAt = 'End must be after start.'
       }
       return errors
     },
@@ -179,7 +179,7 @@ export default {
       }
       if (this.isChore) {
         Object.assign(data, { location: null, endAt: null })
-        // On n'envoie l'assigné que s'il a changé (il peut avoir été désactivé)
+        // Only send the assignee if it changed (they may have been deactivated)
         if (!this.isEdit || this.form.assigneeId !== this.event.assigneeId) {
           data.assigneeId = this.form.assigneeId
         }

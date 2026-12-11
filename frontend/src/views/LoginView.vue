@@ -4,8 +4,8 @@
       <div class="card-body p-4">
         <div class="text-center mb-4">
           <img :src="logoUrl" alt="" width="56" height="56" class="mb-2">
-          <h1 class="h3 mb-1">{{ colocName }}</h1>
-          <p class="text-body-secondary mb-0">Connectez-vous pour accéder au planning</p>
+          <h1 class="h3 mb-1">{{ appName }}</h1>
+          <p class="text-body-secondary mb-0">Log in to access the planner</p>
         </div>
 
         <div v-if="flash" class="alert alert-warning py-2" role="alert">{{ flash }}</div>
@@ -13,7 +13,7 @@
 
         <form novalidate @submit.prevent="submit">
           <div class="mb-3">
-            <label for="login-username" class="form-label">Identifiant</label>
+            <label for="login-username" class="form-label">Username</label>
             <input
               id="login-username"
               v-model.trim="username"
@@ -25,7 +25,7 @@
             >
           </div>
           <div class="mb-4">
-            <label for="login-password" class="form-label">Mot de passe</label>
+            <label for="login-password" class="form-label">Password</label>
             <div class="input-group">
               <input
                 id="login-password"
@@ -38,7 +38,7 @@
               <button
                 type="button"
                 class="btn btn-outline-secondary"
-                :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
                 :aria-pressed="showPassword ? 'true' : 'false'"
                 @click="showPassword = !showPassword"
               >
@@ -48,7 +48,7 @@
           </div>
           <button type="submit" class="btn btn-primary w-100" :disabled="!canSubmit">
             <span v-if="loading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            Se connecter
+            Log in
           </button>
         </form>
       </div>
@@ -59,13 +59,13 @@
 <script>
 import api from '@/services/api'
 import { auth, setSession } from '@/services/auth'
-import { COLOC_NAME, LOGO_URL } from '@/config'
+import { APP_NAME, LOGO_URL } from '@/config'
 
 export default {
   name: 'LoginView',
   data() {
     return {
-      colocName: COLOC_NAME,
+      appName: APP_NAME,
       logoUrl: LOGO_URL,
       username: '',
       password: '',
@@ -81,7 +81,7 @@ export default {
     },
   },
   created() {
-    // Message laissé par une déconnexion forcée (401)
+    // Message left by a forced logout (401)
     this.flash = auth.flash
     auth.flash = ''
   },

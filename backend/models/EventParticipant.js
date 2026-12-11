@@ -1,7 +1,7 @@
 import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
 
-// Table de jointure « je participe » (sorties)
+// "I'm going" join table (outings)
 const EventParticipant = sequelize.define(
   'EventParticipant',
   {

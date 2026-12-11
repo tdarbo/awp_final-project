@@ -8,9 +8,9 @@ import router from './router'
 import { setUnauthorizedHandler } from './services/api'
 import { auth } from './services/auth'
 
-// Sur un 401 de l'API (token expiré, compte désactivé…) : retour à la connexion
+// On an API 401 (expired token, deactivated account…): back to the login page
 setUnauthorizedHandler(() => {
-  auth.flash = 'Votre session a expiré ou votre compte a été désactivé. Reconnectez-vous.'
+  auth.flash = 'Your session has expired or your account was deactivated. Please log in again.'
   if (auth.verified && router.currentRoute.value.name !== 'login') {
     router.push({ name: 'login' })
   }

@@ -1,5 +1,5 @@
-# MySQL 8.4 pour l'application Coloc (adapté de 05-sequelize du cours).
-# Les variables sont lues depuis le fichier .env à la racine du dépôt.
+# MySQL 8.4 for the Roomate app (adapted from the course's 05-sequelize).
+# Variables are read from the .env file at the repository root.
 services:
   db:
     image: mysql:8.4
@@ -9,7 +9,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    # Exposé uniquement en local (pas sur le réseau)
+    # Only exposed locally (not on the network)
     ports:
       - "127.0.0.1:${DB_PORT:-3306}:3306"
     volumes:

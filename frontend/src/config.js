@@ -1,3 +1,3 @@
-// Constantes d'affichage lues depuis frontend/.env
-export const COLOC_NAME = import.meta.env.VITE_COLOC_NAME || 'Coloc'
+// Display constants read from frontend/.env
+export const APP_NAME = import.meta.env.VITE_APP_NAME || 'Roomate'
 export const LOGO_URL = '/logo.svg'

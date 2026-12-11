@@ -12,7 +12,7 @@ import { notFound } from './utils/httpError.js';
 const required = ['MYSQL_DATABASE', 'MYSQL_USER', 'MYSQL_PASSWORD', 'JWT_SECRET'];
 const missing = required.filter((name) => !process.env[name]);
 if (missing.length) {
-  console.error(`Variables manquantes dans le .env : ${missing.join(', ')}`);
+  console.error(`Missing variables in .env: ${missing.join(', ')}`);
   process.exit(1);
 }
 
@@ -27,9 +27,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', auth, usersRoutes);
 app.use('/api/events', auth, eventsRoutes);
 
-// Route API inconnue → 404 JSON
+// Unknown API route → JSON 404
 app.use('/api', () => {
-  throw notFound('Route inconnue');
+  throw notFound('Unknown route');
 });
 app.use(errorHandler);
 
@@ -38,9 +38,9 @@ async function start() {
     await sequelize.authenticate();
     await sequelize.sync({ alter: process.env.DB_SYNC_ALTER === 'true' });
     await seedAdmin();
-    app.listen(PORT, () => console.log(`API Coloc sur http://localhost:${PORT}/api`));
+    app.listen(PORT, () => console.log(`Roomate API on http://localhost:${PORT}/api`));
   } catch (err) {
-    console.error('Impossible de démarrer le serveur :', err.message);
+    console.error('Unable to start the server:', err.message);
     process.exit(1);
   }
 }

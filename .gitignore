@@ -1,7 +1,7 @@
-# Plans de développement (locaux, non versionnés)
+# Development plans (local, not versioned)
 plans/
 
-# Dépendances
+# Dependencies
 node_modules/
 
 # Secrets

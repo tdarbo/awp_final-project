@@ -2,13 +2,13 @@
   <div class="planning">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <div>
-        <h1 class="h3 mb-0">Planning</h1>
+        <h1 class="h3 mb-0">Planner</h1>
         <p class="text-body-secondary small mb-0">
-          Bonjour {{ auth.user.displayName }} ! {{ myPendingLabel }}
+          Hi {{ auth.user.displayName }}! {{ myPendingLabel }}
         </p>
       </div>
       <button type="button" class="btn btn-primary" @click="openCreate(null)">
-        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nouvel événement
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New event
       </button>
     </div>
 
@@ -29,12 +29,12 @@
     <div v-if="error" class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
       <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
       <span class="flex-grow-1">{{ error }}</span>
-      <button type="button" class="btn btn-sm btn-outline-danger" @click="fetchEvents">Réessayer</button>
+      <button type="button" class="btn btn-sm btn-outline-danger" @click="fetchEvents">Retry</button>
     </div>
 
     <div v-if="loading && !events.length" class="text-center py-5">
       <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Chargement du planning…</span>
+        <span class="visually-hidden">Loading the planner…</span>
       </div>
     </div>
 
@@ -55,13 +55,13 @@
             <h2 :id="'day-' + day.key" class="day-title">
               <span class="day-name">{{ day.weekday }}</span>
               <span class="day-date">{{ day.dateLabel }}</span>
-              <span v-if="day.isToday" class="badge rounded-pill text-bg-primary ms-1">Aujourd'hui</span>
+              <span v-if="day.isToday" class="badge rounded-pill text-bg-primary ms-1">Today</span>
             </h2>
             <button
               type="button"
               class="btn btn-sm btn-link day-add p-0"
-              :aria-label="'Ajouter un événement le ' + day.fullLabel"
-              title="Ajouter"
+              :aria-label="'Add an event on ' + day.fullLabel"
+              title="Add"
               @click="openCreate(day.date)"
             >
               <i class="bi bi-plus-circle" aria-hidden="true"></i>
@@ -80,7 +80,7 @@
               @edit="openEdit"
               @delete="remove"
             />
-            <p v-if="!day.events.length" class="day-empty">Rien de prévu</p>
+            <p v-if="!day.events.length" class="day-empty">Nothing planned</p>
           </div>
         </section>
       </div>
@@ -148,7 +148,7 @@ export default {
         return true
       })
     },
-    // Regroupement par jour (lundi → dimanche)
+    // Grouped by day (Monday → Sunday)
     days() {
       const today = startOfDay(new Date())
       return Array.from({ length: 7 }, (_, index) => {
@@ -171,15 +171,15 @@ export default {
     myPendingLabel() {
       const mine = this.weekChores.filter((c) => c.assigneeId === this.auth.user.id && !c.isDone)
       const late = mine.filter((c) => isOverdue(c)).length
-      if (!mine.length) return 'Aucune tâche en attente pour toi cette semaine.'
-      const base = `${mine.length} tâche${mine.length > 1 ? 's' : ''} à faire cette semaine`
-      return late ? `${base}, dont ${late} en retard.` : `${base}.`
+      if (!mine.length) return 'No pending chores for you this week.'
+      const base = `${mine.length} chore${mine.length > 1 ? 's' : ''} to do this week`
+      return late ? `${base}, ${late} overdue.` : `${base}.`
     },
     emptyMessage() {
-      if (this.filters.mineOnly) return 'Aucune tâche pour toi cette semaine 🎉'
-      if (this.filters.type === 'chore') return 'Aucune tâche cette semaine 🎉'
-      if (this.filters.type === 'outing') return 'Aucune sortie prévue cette semaine.'
-      return 'Rien de prévu cette semaine 🎉'
+      if (this.filters.mineOnly) return 'No chores for you this week 🎉'
+      if (this.filters.type === 'chore') return 'No chores this week 🎉'
+      if (this.filters.type === 'outing') return 'No outings planned this week.'
+      return 'Nothing planned this week 🎉'
     },
   },
   created() {
@@ -196,7 +196,7 @@ export default {
           from: this.weekStart.toISOString(),
           to: this.weekEnd.toISOString(),
         })
-        // Ignore une réponse arrivée après un changement de semaine
+        // Ignore a response that arrives after the week has changed
         if (requestId === this.requestId) this.events = events
       } catch (err) {
         if (requestId === this.requestId) this.error = err.message
@@ -222,7 +222,7 @@ export default {
     replaceEvent(updated) {
       this.events = this.events.map((event) => (event.id === updated.id ? updated : event))
     },
-    // Exécute une action sur une carte en désactivant ses boutons
+    // Runs an action on a card while disabling its buttons
     async runAction(event, action) {
       this.pendingId = event.id
       this.error = ''
@@ -245,7 +245,7 @@ export default {
       this.runAction(event, api.leaveEvent)
     },
     async remove(event) {
-      if (!window.confirm(`Supprimer « ${event.title} » ?`)) return
+      if (!window.confirm(`Delete “${event.title}”?`)) return
       this.pendingId = event.id
       this.error = ''
       try {

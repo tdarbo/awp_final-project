@@ -1,7 +1,7 @@
 {
-  "name": "coloc-backend",
+  "name": "roomate-backend",
   "version": "1.0.0",
-  "description": "API REST de l'application Coloc (Express 5 + Sequelize + MySQL)",
+  "description": "REST API for the Roomate app (Express 5 + Sequelize + MySQL)",
   "type": "module",
   "main": "server.js",
   "scripts": {

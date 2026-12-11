@@ -1,6 +1,6 @@
 import { Sequelize } from 'sequelize';
 
-// Connexion MySQL : on réutilise les variables du conteneur Docker (MYSQL_*)
+// MySQL connection: reuses the Docker container variables (MYSQL_*)
 const sequelize = new Sequelize(
   process.env.MYSQL_DATABASE,
   process.env.MYSQL_USER,
@@ -9,7 +9,7 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT) || 3306,
     dialect: 'mysql',
-    timezone: '+00:00', // dates stockées en UTC
+    timezone: '+00:00', // dates stored in UTC
     logging: false,
   }
 );

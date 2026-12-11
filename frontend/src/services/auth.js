@@ -1,10 +1,10 @@
 import { reactive } from 'vue'
 
-// État partagé de la session (utilisateur connecté).
-// Objet reactive() importé par les composants Options API dans leur data() :
-// schéma « simple state management » de la doc Vue, sans Pinia.
-const TOKEN_KEY = 'coloc.token'
-const USER_KEY = 'coloc.user'
+// Shared session state (logged-in user).
+// A reactive() object imported by Options API components in their data():
+// the "simple state management" pattern from the Vue docs, without Pinia.
+const TOKEN_KEY = 'roomate.token'
+const USER_KEY = 'roomate.user'
 
 function readStoredUser() {
   try {
@@ -17,8 +17,8 @@ function readStoredUser() {
 export const auth = reactive({
   token: localStorage.getItem(TOKEN_KEY),
   user: readStoredUser(),
-  verified: false, // l'utilisateur a-t-il été revalidé auprès de l'API depuis le chargement ?
-  flash: '', // message affiché sur la page de connexion (ex. session expirée)
+  verified: false, // has the user been re-validated with the API since page load?
+  flash: '', // message shown on the login page (e.g. session expired)
 })
 
 export function setSession(token, user) {

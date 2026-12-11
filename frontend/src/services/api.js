@@ -3,7 +3,7 @@ import { auth, clearSession } from './auth'
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 
 let unauthorizedHandler = null
-// main.js branche ici la redirection vers /login quand l'API répond 401
+// main.js plugs in the redirect to /login when the API answers 401
 export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler
 }
@@ -21,7 +21,7 @@ async function request(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new Error("Impossible de joindre le serveur. Vérifiez que l'API est lancée.")
+    throw new Error('Cannot reach the server. Make sure the API is running.')
   }
 
   const data = response.status === 204 ? null : await response.json().catch(() => null)
@@ -31,7 +31,7 @@ async function request(method, path, body) {
     if (unauthorizedHandler) unauthorizedHandler()
   }
   if (!response.ok) {
-    const error = new Error(data?.error || `Erreur ${response.status}`)
+    const error = new Error(data?.error || `Error ${response.status}`)
     error.status = response.status
     throw error
   }
@@ -48,20 +48,20 @@ function query(params) {
 }
 
 export default {
-  // Authentification et profil
+  // Authentication and profile
   login: (username, password) => request('POST', '/auth/login', { username, password }),
   me: () => request('GET', '/auth/me'),
   updateMe: (data) => request('PUT', '/auth/me', data),
   changePassword: (currentPassword, newPassword) =>
     request('PUT', '/auth/me/password', { currentPassword, newPassword }),
 
-  // Colocataires
+  // Roommates
   getUsers: (all = false) => request('GET', `/users${all ? '?all=true' : ''}`),
   createUser: (data) => request('POST', '/users', data),
   updateUser: (id, data) => request('PUT', `/users/${id}`, data),
   deactivateUser: (id) => request('DELETE', `/users/${id}`),
 
-  // Planning
+  // Planner
   getEvents: (params = {}) => request('GET', `/events${query(params)}`),
   createEvent: (data) => request('POST', '/events', data),
   updateEvent: (id, data) => request('PUT', `/events/${id}`, data),

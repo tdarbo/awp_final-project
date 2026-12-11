@@ -12,26 +12,26 @@ const isEnvAdmin = (user) =>
 
 function checkPassword(password) {
   if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
-    throw badRequest(`Le mot de passe doit faire au moins ${MIN_PASSWORD_LENGTH} caractères`);
+    throw badRequest(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long`);
   }
 }
 
-// Interdit de désactiver l'admin du .env ou son propre compte
+// Forbids deactivating the .env admin or one's own account
 function assertCanDeactivate(target, currentUser) {
-  if (isEnvAdmin(target)) throw forbidden('Le compte administrateur ne peut pas être désactivé');
-  if (target.id === currentUser.id) throw forbidden('Vous ne pouvez pas désactiver votre propre compte');
+  if (isEnvAdmin(target)) throw forbidden('The administrator account cannot be deactivated');
+  if (target.id === currentUser.id) throw forbidden('You cannot deactivate your own account');
 }
 
 async function findUserOr404(id) {
   const user = await User.findByPk(parseId(id));
-  if (!user) throw notFound('Utilisateur introuvable');
+  if (!user) throw notFound('User not found');
   return user;
 }
 
-// GET /api/users — colocs actifs ; ?all=true (admin) → tous les comptes
+// GET /api/users — active roommates; ?all=true (admin) → every account
 router.get('/', async (req, res) => {
   const all = req.query.all === 'true';
-  if (all && req.user.role !== 'admin') throw forbidden('Réservé à l\'administrateur');
+  if (all && req.user.role !== 'admin') throw forbidden('Administrator only');
 
   const users = await User.findAll({
     where: all ? {} : { isActive: true },
@@ -43,12 +43,12 @@ router.get('/', async (req, res) => {
   res.json(users);
 });
 
-// POST /api/users — créer un compte (admin)
+// POST /api/users — create an account (admin)
 router.post('/', requireAdmin, async (req, res) => {
   const { username, displayName, password, color } = req.body ?? {};
-  if (!username || !displayName) throw badRequest('Identifiant et nom requis');
+  if (!username || !displayName) throw badRequest('Username and display name are required');
   checkPassword(password);
-  if (color !== undefined && !COLOR_RE.test(color)) throw badRequest('Couleur invalide (#rrggbb)');
+  if (color !== undefined && !COLOR_RE.test(color)) throw badRequest('Invalid colour (#rrggbb)');
 
   const user = await User.create({
     username,
@@ -60,18 +60,18 @@ router.post('/', requireAdmin, async (req, res) => {
   res.status(201).json(user);
 });
 
-// PUT /api/users/:id — modifier (admin)
+// PUT /api/users/:id — update (admin)
 router.put('/:id', requireAdmin, async (req, res) => {
   const user = await findUserOr404(req.params.id);
   const { displayName, color, isActive, password } = req.body ?? {};
 
   if (displayName !== undefined) user.displayName = String(displayName).trim();
   if (color !== undefined) {
-    if (!COLOR_RE.test(color)) throw badRequest('Couleur invalide (#rrggbb)');
+    if (!COLOR_RE.test(color)) throw badRequest('Invalid colour (#rrggbb)');
     user.color = color;
   }
   if (isActive !== undefined) {
-    if (typeof isActive !== 'boolean') throw badRequest('isActive doit être un booléen');
+    if (typeof isActive !== 'boolean') throw badRequest('isActive must be a boolean');
     if (!isActive) assertCanDeactivate(user, req.user);
     user.isActive = isActive;
   }
@@ -83,7 +83,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
   res.json(user);
 });
 
-// DELETE /api/users/:id — désactive le compte (admin)
+// DELETE /api/users/:id — deactivates the account (admin)
 router.delete('/:id', requireAdmin, async (req, res) => {
   const user = await findUserOr404(req.params.id);
   assertCanDeactivate(user, req.user);

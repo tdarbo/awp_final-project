@@ -1,11 +1,11 @@
 <template>
-  <ModalDialog :title="isEdit ? `Modifier ${user.displayName}` : 'Nouveau colocataire'" @close="cancel">
+  <ModalDialog :title="isEdit ? `Edit ${user.displayName}` : 'New roommate'" @close="cancel">
     <form class="d-flex flex-column flex-grow-1 min-h-0" novalidate @submit.prevent="submit">
       <div class="modal-body">
         <div v-if="error" class="alert alert-danger py-2" role="alert">{{ error }}</div>
 
         <div class="mb-3">
-          <label for="user-username" class="form-label">Identifiant <span v-if="!isEdit" class="text-danger">*</span></label>
+          <label for="user-username" class="form-label">Username <span v-if="!isEdit" class="text-danger">*</span></label>
           <input
             id="user-username"
             v-model.trim="form.username"
@@ -18,13 +18,13 @@
             aria-describedby="user-username-help"
           >
           <div id="user-username-help" class="form-text">
-            {{ isEdit ? 'L\'identifiant ne peut pas être modifié.' : 'Minuscules, chiffres, « . », « _ » ou « - ».' }}
+            {{ isEdit ? 'The username cannot be changed.' : 'Lowercase letters, digits, “.”, “_” or “-”.' }}
           </div>
           <div class="invalid-feedback">{{ errors.username }}</div>
         </div>
 
         <div class="mb-3">
-          <label for="user-display-name" class="form-label">Nom affiché <span class="text-danger">*</span></label>
+          <label for="user-display-name" class="form-label">Display name <span class="text-danger">*</span></label>
           <input
             id="user-display-name"
             v-model="form.displayName"
@@ -36,7 +36,7 @@
         </div>
 
         <div class="mb-3">
-          <label for="user-color" class="form-label">Couleur dans le planning</label>
+          <label for="user-color" class="form-label">Colour in the planner</label>
           <div class="d-flex flex-wrap align-items-center gap-2">
             <input id="user-color" v-model="form.color" type="color" class="form-control form-control-color">
             <button
@@ -46,7 +46,7 @@
               class="color-swatch"
               :class="{ selected: form.color.toLowerCase() === preset }"
               :style="{ backgroundColor: preset }"
-              :aria-label="'Choisir la couleur ' + preset"
+              :aria-label="'Pick colour ' + preset"
               :aria-pressed="form.color.toLowerCase() === preset ? 'true' : 'false'"
               @click="form.color = preset"
             ></button>
@@ -56,7 +56,7 @@
 
         <div class="mb-3">
           <label for="user-password" class="form-label">
-            {{ isEdit ? 'Réinitialiser le mot de passe' : 'Mot de passe' }}
+            {{ isEdit ? 'Reset password' : 'Password' }}
             <span v-if="!isEdit" class="text-danger">*</span>
           </label>
           <input
@@ -69,7 +69,7 @@
             aria-describedby="user-password-help"
           >
           <div id="user-password-help" class="form-text">
-            {{ isEdit ? 'Laisser vide pour ne pas changer. ' : '' }}6 caractères minimum, à transmettre au coloc.
+            {{ isEdit ? 'Leave empty to keep it. ' : '' }}At least 6 characters; share it with the roommate.
           </div>
           <div class="invalid-feedback">{{ errors.password }}</div>
         </div>
@@ -77,17 +77,17 @@
         <div v-if="isEdit && canDeactivate" class="form-check form-switch">
           <input id="user-active" v-model="form.isActive" class="form-check-input" type="checkbox" role="switch">
           <label class="form-check-label" for="user-active">
-            Compte actif
-            <span v-if="!form.isActive" class="text-danger small">(ne pourra plus se connecter)</span>
+            Active account
+            <span v-if="!form.isActive" class="text-danger small">(will no longer be able to log in)</span>
           </label>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" @click="cancel">Annuler</button>
+        <button type="button" class="btn btn-outline-secondary" @click="cancel">Cancel</button>
         <button type="submit" class="btn btn-primary" :disabled="saving">
           <span v-if="saving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-          {{ isEdit ? 'Enregistrer' : 'Créer le compte' }}
+          {{ isEdit ? 'Save' : 'Create account' }}
         </button>
       </div>
     </form>
@@ -106,9 +106,9 @@ export default {
   name: 'UserForm',
   components: { ModalDialog, UserAvatar },
   props: {
-    // Compte à modifier ; null pour une création
+    // Account to edit; null to create one
     user: { type: Object, default: null },
-    // Faux pour l'admin et pour soi-même : on ne peut pas se désactiver
+    // False for the admin and for oneself: they cannot be deactivated
     canDeactivate: { type: Boolean, default: true },
   },
   emits: ['saved', 'cancel'],
@@ -138,13 +138,13 @@ export default {
       const errors = {}
       const username = this.form.username.toLowerCase()
       if (!this.isEdit) {
-        if (!username) errors.username = 'L\'identifiant est requis.'
-        else if (!USERNAME_RE.test(username)) errors.username = 'Caractères autorisés : a-z, 0-9, . _ -'
+        if (!username) errors.username = 'Username is required.'
+        else if (!USERNAME_RE.test(username)) errors.username = 'Allowed characters: a-z, 0-9, . _ -'
       }
-      if (!this.form.displayName.trim()) errors.displayName = 'Le nom est requis.'
+      if (!this.form.displayName.trim()) errors.displayName = 'Display name is required.'
       const password = this.form.password
       if ((!this.isEdit || password) && password.length < MIN_PASSWORD) {
-        errors.password = `Au moins ${MIN_PASSWORD} caractères.`
+        errors.password = `At least ${MIN_PASSWORD} characters.`
       }
       return errors
     },

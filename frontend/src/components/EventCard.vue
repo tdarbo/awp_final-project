@@ -5,9 +5,9 @@
     :style="{ borderLeftColor: ownerColor }"
   >
     <div class="d-flex align-items-start gap-2">
-      <span class="event-icon" :title="isChore ? 'Tâche' : 'Sortie'">
+      <span class="event-icon" :title="isChore ? 'Chore' : 'Outing'">
         <i class="bi" :class="isChore ? 'bi-check2-square' : 'bi-geo-alt-fill'" aria-hidden="true"></i>
-        <span class="visually-hidden">{{ isChore ? 'Tâche' : 'Sortie' }}</span>
+        <span class="visually-hidden">{{ isChore ? 'Chore' : 'Outing' }}</span>
       </span>
       <div class="flex-grow-1 min-w-0">
         <h3 class="event-title">{{ event.title }}</h3>
@@ -24,9 +24,9 @@
     <p v-if="event.description" class="event-description">{{ event.description }}</p>
 
     <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-      <span v-if="overdue" class="badge text-bg-danger">En retard</span>
-      <span v-else-if="event.isDone" class="badge text-bg-success">Fait</span>
-      <span v-if="isChore && !event.assignee" class="badge text-bg-light border">Non assignée</span>
+      <span v-if="overdue" class="badge text-bg-danger">Overdue</span>
+      <span v-else-if="event.isDone" class="badge text-bg-success">Done</span>
+      <span v-if="isChore && !event.assignee" class="badge text-bg-light border">Unassigned</span>
       <span v-if="isOuting && event.participants.length" class="avatar-stack ms-auto" :title="participantNames">
         <UserAvatar v-for="person in event.participants" :key="person.id" :user="person" :size="20" />
       </span>
@@ -39,8 +39,8 @@
         class="btn btn-sm"
         :class="event.isDone ? 'btn-outline-secondary' : 'btn-success'"
         :disabled="busy"
-        :aria-label="event.isDone ? `Marquer « ${event.title} » comme non faite` : `Marquer « ${event.title} » comme faite`"
-        :title="event.isDone ? 'Marquer comme non faite' : 'Marquer comme faite'"
+        :aria-label="event.isDone ? `Mark “${event.title}” as not done` : `Mark “${event.title}” as done`"
+        :title="event.isDone ? 'Mark as not done' : 'Mark as done'"
         @click="$emit('toggle-done', event)"
       >
         <i class="bi" :class="event.isDone ? 'bi-arrow-counterclockwise' : 'bi-check-lg'" aria-hidden="true"></i>
@@ -55,15 +55,15 @@
         @click="$emit(isParticipant ? 'leave' : 'join', event)"
       >
         <i class="bi" :class="isParticipant ? 'bi-person-check-fill' : 'bi-person-plus'" aria-hidden="true"></i>
-        {{ isParticipant ? 'Inscrit·e' : 'Je participe' }}
+        {{ isParticipant ? 'Going' : 'Join' }}
       </button>
       <button
         v-if="canEdit"
         type="button"
         class="btn btn-sm btn-outline-secondary"
         :disabled="busy"
-        :aria-label="`Modifier « ${event.title} »`"
-        title="Modifier"
+        :aria-label="`Edit “${event.title}”`"
+        title="Edit"
         @click="$emit('edit', event)"
       >
         <i class="bi bi-pencil" aria-hidden="true"></i>
@@ -73,8 +73,8 @@
         type="button"
         class="btn btn-sm btn-outline-danger"
         :disabled="busy"
-        :aria-label="`Supprimer « ${event.title} »`"
-        title="Supprimer"
+        :aria-label="`Delete “${event.title}”`"
+        title="Delete"
         @click="$emit('delete', event)"
       >
         <i class="bi bi-trash" aria-hidden="true"></i>
@@ -109,7 +109,7 @@ export default {
     timeLabel() {
       return formatEventTime(this.event)
     },
-    // Tâche : la personne assignée ; sortie : l'organisateur
+    // Chore: the assignee; outing: the organiser
     owner() {
       return (this.isChore && this.event.assignee) || this.event.creator
     },
@@ -129,7 +129,7 @@ export default {
       return this.event.participants.some((person) => person.id === this.currentUser.id)
     },
     participantNames() {
-      return 'Participants : ' + this.event.participants.map((p) => p.displayName).join(', ')
+      return 'Going: ' + this.event.participants.map((p) => p.displayName).join(', ')
     },
     hasActions() {
       return this.isOuting || this.canToggle

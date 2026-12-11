@@ -1,29 +1,29 @@
 /* ==========================================================================
-   Coloc — styles maison (complètent Bootstrap 5)
-   Mobile-first : les règles de base visent le mobile, les media queries
-   ajoutent la mise en page desktop.
+   Roomate — custom styles (on top of Bootstrap 5)
+   Mobile-first: base rules target mobile, media queries add the
+   desktop layout.
    ========================================================================== */
 
 :root {
-  --coloc-brand: #3b5bdb;
-  --coloc-brand-dark: #2b3f9e;
-  --coloc-outing: #0c8599;      /* sorties */
-  --coloc-outing-bg: #e3fafc;
-  --coloc-chore: #e67700;       /* tâches ménagères */
-  --coloc-chore-bg: #fff4e6;
-  --coloc-overdue: #e03131;
-  --coloc-today: #edf2ff;
-  --coloc-surface: #f8f9fb;
-  --coloc-radius: 0.6rem;
+  --app-brand: #3b5bdb;
+  --app-brand-dark: #2b3f9e;
+  --app-outing: #0c8599;      /* outings */
+  --app-outing-bg: #e3fafc;
+  --app-chore: #e67700;       /* household chores */
+  --app-chore-bg: #fff4e6;
+  --app-overdue: #e03131;
+  --app-today: #edf2ff;
+  --app-surface: #f8f9fb;
+  --app-radius: 0.6rem;
 }
 
 body {
-  background-color: var(--coloc-surface);
+  background-color: var(--app-surface);
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* --- Accessibilité ------------------------------------------------------ */
+/* --- Accessibility ------------------------------------------------------ */
 .skip-link {
   position: absolute;
   top: 0.5rem;
@@ -31,7 +31,7 @@ body {
   z-index: 2000;
   padding: 0.5rem 1rem;
   background: #fff;
-  border-radius: var(--coloc-radius);
+  border-radius: var(--app-radius);
 }
 
 main:focus {
@@ -40,7 +40,7 @@ main:focus {
 
 /* --- Navbar ------------------------------------------------------------- */
 .app-navbar {
-  background: linear-gradient(90deg, var(--coloc-brand-dark), var(--coloc-brand));
+  background: linear-gradient(90deg, var(--app-brand-dark), var(--app-brand));
 }
 
 .app-navbar .nav-link.active {
@@ -77,7 +77,7 @@ main:focus {
   margin-left: -6px;
 }
 
-/* --- Connexion ---------------------------------------------------------- */
+/* --- Login ------------------------------------------------------------- */
 .login-page {
   min-height: calc(100vh - 3rem);
 }
@@ -91,7 +91,7 @@ main:focus {
   min-width: 0;
 }
 
-/* --- Modales (pilotées par Vue) ---------------------------------------- */
+/* --- Modals (driven by Vue) -------------------------------------------- */
 .modal-content > form {
   min-height: 0;
   overflow: hidden;
@@ -101,8 +101,8 @@ main:focus {
   overflow-y: auto;
 }
 
-/* --- Planning : grille de la semaine ----------------------------------- */
-/* Mobile / tablette : liste verticale jour par jour */
+/* --- Planner: week grid ----------------------------------------------- */
+/* Mobile / tablet: vertical list, one day after another */
 .week-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -117,13 +117,13 @@ main:focus {
 .day-column {
   background: #fff;
   border: 1px solid var(--bs-border-color);
-  border-radius: var(--coloc-radius);
+  border-radius: var(--app-radius);
   overflow: hidden;
 }
 
 .day-column.today {
-  border-color: var(--coloc-brand);
-  box-shadow: 0 0 0 1px var(--coloc-brand);
+  border-color: var(--app-brand);
+  box-shadow: 0 0 0 1px var(--app-brand);
 }
 
 .day-column.past .day-header {
@@ -141,7 +141,7 @@ main:focus {
 }
 
 .day-column.today .day-header {
-  background: var(--coloc-today);
+  background: var(--app-today);
 }
 
 .day-title {
@@ -179,13 +179,13 @@ main:focus {
   color: var(--bs-secondary-color);
 }
 
-/* Sur mobile, les jours vides sont compacts */
+/* On mobile, empty days are compact */
 .day-column.empty .day-body {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
 
-/* Desktop (≥ lg) : 7 colonnes lundi → dimanche */
+/* Desktop (≥ lg): 7 columns Monday → Sunday */
 @media (min-width: 992px) {
   .week-grid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -226,23 +226,23 @@ main:focus {
   }
 }
 
-/* --- Cartes d'événement ------------------------------------------------ */
+/* --- Event cards ------------------------------------------------------- */
 .event-card {
   position: relative;
   padding: 0.5rem 0.6rem;
   background: #fff;
   border: 1px solid var(--bs-border-color);
-  border-left: 4px solid #adb5bd; /* remplacée par la couleur du coloc (:style) */
+  border-left: 4px solid #adb5bd; /* replaced by the roommate's colour (:style) */
   border-radius: 0.45rem;
   font-size: 0.875rem;
 }
 
 .event-card.event-outing {
-  background: var(--coloc-outing-bg);
+  background: var(--app-outing-bg);
 }
 
 .event-card.event-chore {
-  background: var(--coloc-chore-bg);
+  background: var(--app-chore-bg);
 }
 
 .event-icon {
@@ -252,11 +252,11 @@ main:focus {
 }
 
 .event-outing .event-icon {
-  color: var(--coloc-outing);
+  color: var(--app-outing);
 }
 
 .event-chore .event-icon {
-  color: var(--coloc-chore);
+  color: var(--app-chore);
 }
 
 .event-title {
@@ -264,7 +264,7 @@ main:focus {
   font-size: 0.9rem;
   font-weight: 600;
   overflow-wrap: break-word;
-  hyphens: auto; /* coupure à la française grâce à <html lang="fr"> */
+  hyphens: auto; /* language-aware hyphenation thanks to <html lang="en"> */
 }
 
 .event-meta {
@@ -292,7 +292,7 @@ main:focus {
   --bs-btn-font-size: 0.8rem;
 }
 
-/* Tâche faite : barrée et grisée */
+/* Done chore: struck through and greyed out */
 .event-card.done {
   background: var(--bs-tertiary-bg);
   opacity: 0.75;
@@ -303,20 +303,20 @@ main:focus {
   color: var(--bs-secondary-color);
 }
 
-/* Tâche en retard : bordure rouge */
+/* Overdue chore: red border */
 .event-card.overdue {
-  border-color: var(--coloc-overdue);
-  box-shadow: 0 0 0 1px var(--coloc-overdue);
+  border-color: var(--app-overdue);
+  box-shadow: 0 0 0 1px var(--app-overdue);
 }
 
-/* En colonnes étroites, le bouton « Je participe » passe sur toute la largeur */
+/* In narrow columns, the "Join" button spans the full width */
 @media (min-width: 992px) {
   .event-card {
     padding: 0.4rem 0.45rem;
   }
 
   .event-card .event-icon .bi {
-    display: none; /* la couleur de fond indique déjà le type ; le texte masqué reste lu */
+    display: none; /* the background colour already shows the type; hidden text is still read */
   }
 
   .event-actions .btn-info,
@@ -329,7 +329,7 @@ main:focus {
   min-height: 0;
 }
 
-/* --- Admin : couleurs --------------------------------------------------- */
+/* --- Admin: colours --------------------------------------------------- */
 .color-dot {
   display: inline-block;
   width: 0.9rem;
@@ -353,6 +353,6 @@ main:focus {
 }
 
 .color-swatch:focus-visible {
-  outline: 2px solid var(--coloc-brand);
+  outline: 2px solid var(--app-brand);
   outline-offset: 2px;
 }

@@ -2,19 +2,19 @@
   <section class="card task-stats h-100" aria-labelledby="task-stats-title">
     <div class="card-body">
       <h2 id="task-stats-title" class="h6 d-flex align-items-center gap-2">
-        <i class="bi bi-bar-chart-fill text-warning" aria-hidden="true"></i>Tâches de la semaine
+        <i class="bi bi-bar-chart-fill text-warning" aria-hidden="true"></i>This week's chores
       </h2>
 
-      <p v-if="!total" class="text-body-secondary small mb-0">Aucune tâche cette semaine 🎉</p>
+      <p v-if="!total" class="text-body-secondary small mb-0">No chores this week 🎉</p>
       <template v-else>
         <div class="d-flex justify-content-between small mb-1">
-          <span>{{ done }} / {{ total }} faite{{ done > 1 ? 's' : '' }}</span>
+          <span>{{ done }} / {{ total }} done</span>
           <strong>{{ percent }} %</strong>
         </div>
         <div
           class="progress"
           role="progressbar"
-          aria-label="Progression des tâches de la semaine"
+          aria-label="This week's chore progress"
           :aria-valuenow="percent"
           aria-valuemin="0"
           aria-valuemax="100"
@@ -32,7 +32,7 @@
           </li>
         </ul>
         <p v-if="unassigned" class="small text-body-secondary mb-0">
-          {{ unassigned }} tâche{{ unassigned > 1 ? 's' : '' }} non assignée{{ unassigned > 1 ? 's' : '' }}
+          {{ unassigned }} unassigned chore{{ unassigned > 1 ? 's' : '' }}
         </p>
       </template>
     </div>
@@ -46,7 +46,7 @@ export default {
   name: 'TaskStats',
   components: { UserAvatar },
   props: {
-    // Tâches (type chore) de la semaine affichée
+    // Chores (type chore) of the displayed week
     chores: { type: Array, required: true },
   },
   computed: {
@@ -64,7 +64,7 @@ export default {
       if (this.percent >= 50) return 'bg-info'
       return 'bg-warning'
     },
-    // « Qui a fait quoi » : tâches faites / assignées par coloc
+    // "Who did what": chores done / assigned per roommate
     perUser() {
       const rows = new Map()
       this.chores.forEach((chore) => {

@@ -9,7 +9,7 @@ const Event = sequelize.define(
     title: {
       type: DataTypes.STRING(120),
       allowNull: false,
-      validate: { notEmpty: { msg: 'Le titre est requis' } },
+      validate: { notEmpty: { msg: 'Title is required' } },
     },
     description: { type: DataTypes.TEXT, allowNull: true },
     location: { type: DataTypes.STRING(120), allowNull: true },
@@ -25,7 +25,7 @@ const Event = sequelize.define(
     validate: {
       endAfterStart() {
         if (this.endAt && this.startAt && new Date(this.endAt) < new Date(this.startAt)) {
-          throw new Error('La date de fin doit être après la date de début');
+          throw new Error('End date must be after start date');
         }
       },
     },

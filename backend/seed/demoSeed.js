@@ -1,19 +1,19 @@
-// npm run seed:demo — crée 3 colocs et une semaine d'événements de démonstration.
-// Idempotent : les comptes sont réutilisés et les événements de la semaine
-// créés par les colocs de démo sont remplacés.
+// npm run seed:demo — creates 3 roommates and a week of demo events.
+// Idempotent: accounts are reused and this week's events created by
+// the demo roommates are replaced.
 import { Op } from 'sequelize';
 import { sequelize, User, Event, EventParticipant } from '../models/index.js';
 import seedAdmin from './adminSeed.js';
 import { hashPassword } from '../utils/password.js';
 
-const DEMO_PASSWORD = 'coloc123';
+const DEMO_PASSWORD = 'roomate123';
 const DEMO_USERS = [
   { username: 'alice', displayName: 'Alice', color: '#e8590c' },
   { username: 'bastien', displayName: 'Bastien', color: '#2b8a3e' },
-  { username: 'chloe', displayName: 'Chloé', color: '#1971c2' },
+  { username: 'chloe', displayName: 'Chloe', color: '#1971c2' },
 ];
 
-// Lundi 00:00 de la semaine courante (heure locale)
+// Monday 00:00 of the current week (local time)
 function mondayOfThisWeek() {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -35,10 +35,12 @@ async function run() {
   const hash = await hashPassword(DEMO_PASSWORD);
   const users = [];
   for (const u of DEMO_USERS) {
-    const [user] = await User.findOrCreate({
+    const [user, created] = await User.findOrCreate({
       where: { username: u.username },
       defaults: { ...u, passwordHash: hash, role: 'member' },
     });
+    // Existing demo accounts get their demo name, colour and password back
+    if (!created) await user.update({ ...u, passwordHash: hash, isActive: true });
     users.push(user);
   }
   const [alice, bastien, chloe] = users;
@@ -53,13 +55,13 @@ async function run() {
   await Event.destroy({ where: oldWhere });
 
   const chores = [
-    ['Vaisselle', 0, 20, alice, true, null],
-    ['Sortir les poubelles', 1, 19, bastien, true, 'Tri sélectif : bac jaune aussi'],
-    ['Ménage salle de bain', 2, 10, chloe, false, null],
-    ['Aspirateur salon', 3, 18, alice, false, null],
-    ['Vaisselle', 4, 20, bastien, false, null],
-    ['Courses de la semaine', 5, 11, chloe, false, 'Liste sur le frigo'],
-    ['Arroser les plantes', 6, 9, null, false, null],
+    ['Dishes', 0, 20, alice, true, null],
+    ['Take out the bins', 1, 19, bastien, true, 'Recycling bin too'],
+    ['Clean the bathroom', 2, 10, chloe, false, null],
+    ['Vacuum the living room', 3, 18, alice, false, null],
+    ['Dishes', 4, 20, bastien, false, null],
+    ['Weekly groceries', 5, 11, chloe, false, 'List is on the fridge'],
+    ['Water the plants', 6, 9, null, false, null],
   ];
   for (const [title, day, h, assignee, done, description] of chores) {
     await Event.create({
@@ -75,9 +77,9 @@ async function run() {
   }
 
   const outings = [
-    ['Soirée jeux de société', 2, 20, 23, 'Salon', bastien, [alice, bastien], 'Ramenez vos jeux !'],
-    ['Cinéma', 4, 21, 23, 'Cinéma du centre', chloe, [chloe, alice], null],
-    ['Sortie ski', 5, 7, 19, 'La Clusaz', bastien, [bastien, chloe, alice], 'Départ en voiture à 7 h'],
+    ['Board game night', 2, 20, 23, 'Living room', bastien, [alice, bastien], 'Bring your games!'],
+    ['Movie night', 4, 21, 23, 'Downtown cinema', chloe, [chloe, alice], null],
+    ['Ski trip', 5, 7, 19, 'La Clusaz', bastien, [bastien, chloe, alice], 'Leaving by car at 7am'],
   ];
   for (const [title, day, h1, h2, location, creator, participants, description] of outings) {
     const event = await Event.create({
@@ -92,7 +94,7 @@ async function run() {
     await event.setParticipants(participants);
   }
 
-  console.log(`Démo prête : ${users.map((u) => u.username).join(', ')} (mot de passe : ${DEMO_PASSWORD})`);
+  console.log(`Demo ready: ${users.map((u) => u.username).join(', ')} (password: ${DEMO_PASSWORD})`);
   await sequelize.close();
 }
 

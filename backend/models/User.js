@@ -33,16 +33,16 @@ const User = sequelize.define(
     isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   },
   {
-    // Unicité déclarée ici (et pas avec unique: true sur la colonne)
-    // pour éviter les index dupliqués de sync({ alter: true }) sous MySQL.
+    // Uniqueness declared here (not with unique: true on the column)
+    // to avoid the duplicate indexes created by sync({ alter: true }) on MySQL.
     indexes: [{ unique: true, fields: ['username'], name: 'users_username_unique' }],
-    // passwordHash n'est jamais renvoyé par défaut
+    // passwordHash is never returned by default
     defaultScope: { attributes: { exclude: ['passwordHash'] } },
     scopes: { withPassword: { attributes: { include: ['passwordHash'] } } },
   }
 );
 
-// Sécurité supplémentaire : toJSON ne contient jamais le hash
+// Extra safety: toJSON never contains the hash
 User.prototype.toJSON = function toJSON() {
   const values = { ...this.get() };
   delete values.passwordHash;
