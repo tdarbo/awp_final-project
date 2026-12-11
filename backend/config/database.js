@@ -11,6 +11,11 @@ const sequelize = new Sequelize(
     dialect: 'mysql',
     timezone: '+00:00', // dates stored in UTC
     logging: false,
+    dialectOptions: {
+      // MySQL 8.4 (caching_sha2_password) needs the server's RSA key when there is
+      // no TLS; mysql2 refuses to fetch it by default.
+      allowPublicKeyRetrieval: true,
+    },
   }
 );
 
